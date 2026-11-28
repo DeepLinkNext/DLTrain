@@ -369,6 +369,9 @@ class Qwen35VLMoEModelProvider(GPTModelProvider):
             )
         super().__post_init__()
 
+    def _build_decoder_spec(self, vp_stage):
+        return get_gpt_decoder_block_spec(self, vp_stage=vp_stage, use_transformer_engine=HAVE_TE)
+
     def provide(self, pre_process=None, post_process=None, vp_stage=None) -> Qwen3VLModel:
         """Provide a Qwen3.5 VL model instance with vision and language components.
 
@@ -391,15 +394,7 @@ class Qwen35VLMoEModelProvider(GPTModelProvider):
         language_transformer_config = self
         hf_vision_config = self.vision_config
 
-        # block_spec = get_transformer_block_with_experimental_attention_variant_spec(
-        #     language_transformer_config,
-        #     vp_stage=vp_stage,
-        # )
-        block_spec = get_gpt_decoder_block_spec(
-            language_transformer_config,
-            vp_stage=vp_stage,
-            use_transformer_engine=HAVE_TE,
-        )
+        block_spec = self._build_decoder_spec(vp_stage)
 
         # Selectively patch only the standard (full) attention layer specs
         # with Qwen3VLSelfAttention for mRoPE support. GDN layers are left as-is.
