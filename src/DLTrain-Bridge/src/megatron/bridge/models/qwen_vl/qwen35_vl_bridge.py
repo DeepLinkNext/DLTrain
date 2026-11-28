@@ -116,7 +116,7 @@ class Qwen35VLMoEBridge(Qwen3VLMoEBridge):
         vision_config = hf_config.vision_config
         vision_config.torch_dtype = provider_kwargs.get("params_dtype", torch.float32)
 
-        provider = Qwen35VLMoEModelProvider(**provider_kwargs)
+        provider = self.PROVIDER_CLASS(**provider_kwargs)
 
         # --- Common Qwen3 LLM settings ---
         provider.normalization = "RMSNorm"
